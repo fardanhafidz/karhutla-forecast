@@ -1,0 +1,13 @@
+torch
+lightgbm
+numpy
+scipy
+scikit-learn
+rasterio
+pillow
+huggingface_hub
+earthengine-api
+google-auth
+pandas
+python-dotenv
+requests
