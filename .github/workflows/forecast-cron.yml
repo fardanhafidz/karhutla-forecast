@@ -1,0 +1,95 @@
+name: Scheduled 16-Day Karhutla Forecast
+
+on:
+  schedule:
+    # Runs every 4 days at 23:00 UTC (06:00 WIB) to catch newly published MODIS/VIIRS/ERA5 composites
+    - cron: "0 23 */4 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: prod
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r pipeline/requirements.txt kaggle
+
+      - name: Cache model artifacts
+        id: cache-model
+        uses: actions/cache@v4
+        with:
+          path: model/kw-model-final-pytorch-default-v1/deploy
+          key: kw-model-final-v1
+
+      - name: Cache rolling forecast state
+        uses: actions/cache@v4
+        with:
+          path: data_cache/state
+          key: karhutla-state-${{ github.run_id }}
+          restore-keys: karhutla-state-
+
+      - name: Download kw-model-final from Kaggle if not cached
+        if: steps.cache-model.outputs.cache-hit != 'true'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p model/kw-model-final-pytorch-default-v1
+          kaggle models instances versions download \
+            anekazek/kw-model-final/pyTorch/default/1 \
+            -p model/kw-model-final-pytorch-default-v1 --untar
+
+      - name: Download drought climatology if missing
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from huggingface_hub import hf_hub_download
+          out = Path("data_cache/hf/gee_extra/drought")
+          out.mkdir(parents=True, exist_ok=True)
+          if not (out / "drought_coarse.npz").exists() and not Path("data_cache/state/dc_zclim.npz").exists():
+              hf_hub_download(
+                  "pranaja27/kalimantan-wildfire-extra",
+                  "gee_extra/drought/drought_coarse.npz",
+                  repo_type="dataset",
+                  local_dir="data_cache/hf",
+                  token=os.environ.get("HF_TOKEN"),
+              )
+          PY
+
+      - name: Run live GEE verification & forecast
+        env:
+          GEE_SERVICE_ACCOUNT_JSON: ${{ secrets.GEE_SERVICE_ACCOUNT_JSON }}
+          GEE_PROJECT: ${{ secrets.GEE_PROJECT || 'karhutla-forecast' }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MODEL_DEPLOY_DIR: model/kw-model-final-pytorch-default-v1/deploy
+        run: |
+          python -m pipeline.run_forecast --mode gee-live
+
+      - name: Commit & push updated forecast data
+        run: |
+          if [[ -n "$(git status --porcelain public/data)" ]]; then
+            git config user.name "karhutla-bot"
+            git config user.email "karhutla-bot@users.noreply.github.com"
+            git add public/data
+            git commit -m "chore(data): update 16-day karhutla forecast"
+            git push origin HEAD:prod
+          else
+            echo "No new forecast changes to publish."
+          fi
