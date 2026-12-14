@@ -1,0 +1,26 @@
+{
+  "headline_level": "awas",
+  "title": "Peringatan Dini Potensi Hotspot",
+  "valid_from": "2026-04-23",
+  "valid_to": "2026-05-09",
+  "issued_at": "2026-04-25",
+  "confidence": "rendah",
+  "text": "PERINGATAN DINI POTENSI HOTSPOT\nBerlaku: 23 April \u2013 9 Mei 2026 | Diterbitkan: 25 April 2026\n\nAWAS   : Kaltim (Kab. Paser)\nSIAGA  : Kalbar (Kab. Sambas, Mempawah), Kalsel (Kab. Tapin), Kaltim (Kab. Berau)\nWASPADA: Kalbar (Kab. Ketapang, Kubu Raya), Kalteng (Kab. Barito Utara), Kalsel (Kab. Balangan, Hulu Sungai Selatan, Banjar), Kaltim (Kab. Kutai Timur, Kutai Barat, Kutai Kartanegara), Kaltara (Kab. Tana Tidung, Nunukan, Malinau)\n\nPerkiraan sel terdampak (32 km): 12 (periode lalu 9, naik).\nFaktor dominan (TreeSHAP): histori api tahunan (%), sel tetangga berapi, jarak api terdekat (km).\nKeyakinan: RENDAH (periode sepi api; potensi ignisi baru lebih sulit diprediksi).",
+  "by_level": {
+    "awas": [
+      "Kaltim: Kab. Paser"
+    ],
+    "siaga": [
+      "Kalbar: Kab. Sambas, Kab. Mempawah",
+      "Kalsel: Kab. Tapin",
+      "Kaltim: Kab. Berau"
+    ],
+    "waspada": [
+      "Kalbar: Kab. Ketapang, Kab. Kubu Raya",
+      "Kalteng: Kab. Barito Utara",
+      "Kalsel: Kab. Balangan, Kab. Hulu Sungai Selatan, Kab. Banjar",
+      "Kaltim: Kab. Kutai Timur, Kab. Kutai Barat, Kab. Kutai Kartanegara",
+      "Kaltara: Kab. Tana Tidung, Kab. Nunukan, Kab. Malinau"
+    ]
+  }
+}

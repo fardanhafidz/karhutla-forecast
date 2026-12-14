@@ -1,0 +1,28 @@
+{
+  "headline_level": "awas",
+  "title": "Peringatan Dini Potensi Hotspot",
+  "valid_from": "2026-09-30",
+  "valid_to": "2026-10-16",
+  "issued_at": "2026-10-02",
+  "confidence": "tinggi",
+  "text": "PERINGATAN DINI POTENSI HOTSPOT\nBerlaku: 30 September \u2013 16 Oktober 2026 | Diterbitkan: 2 Oktober 2026\n\nAWAS   : Kalbar (Kab. Ketapang), Kalteng (Kab. Kotawaringin Timur, Kapuas, Seruyan, Pulang Pisau), Kalsel (Kab. Kotabaru, Tanah Laut, Tanah Bumbu, Banjar), Kaltim (Kab. Kutai Kartanegara, Kutai Barat, Kutai Timur, Paser)\nSIAGA  : Kalbar (Kab. Kayong Utara, Melawi), Kalteng (Kab. Murung Raya, Lamandau), Kalsel (Kab. Hulu Sungai Tengah), Kaltara (Kab. Bulungan)\nWASPADA: Kalbar (Kab. Sintang, Kubu Raya, Sanggau), Kaltim (Kab. Mahakam Ulu), Kaltara (Kab. Tana Tidung)\n\nPerkiraan sel terdampak (32 km): 185 (periode lalu 265, turun).\nFaktor dominan (TreeSHAP): sel tetangga berapi, drought code (fwi), hari api viirs (16h).\nKeyakinan: TINGGI (musim api aktif; cakupan satelit penuh).",
+  "by_level": {
+    "awas": [
+      "Kalbar: Kab. Ketapang",
+      "Kalteng: Kab. Kotawaringin Timur, Kab. Kapuas, Kab. Seruyan, Kab. Pulang Pisau",
+      "Kalsel: Kab. Kotabaru, Kab. Tanah Laut, Kab. Tanah Bumbu, Kab. Banjar",
+      "Kaltim: Kab. Kutai Kartanegara, Kab. Kutai Barat, Kab. Kutai Timur, Kab. Paser"
+    ],
+    "siaga": [
+      "Kalbar: Kab. Kayong Utara, Kab. Melawi",
+      "Kalteng: Kab. Murung Raya, Kab. Lamandau",
+      "Kalsel: Kab. Hulu Sungai Tengah",
+      "Kaltara: Kab. Bulungan"
+    ],
+    "waspada": [
+      "Kalbar: Kab. Sintang, Kab. Kubu Raya, Kab. Sanggau",
+      "Kaltim: Kab. Mahakam Ulu",
+      "Kaltara: Kab. Tana Tidung"
+    ]
+  }
+}
