@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.vercel/
+.netlify/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+secrets/
+data_cache/
+model/kw-model-final-pytorch-default-v1/
+model/*.tar.gz

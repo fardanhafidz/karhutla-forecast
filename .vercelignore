@@ -1,0 +1,15 @@
+.git
+.github
+.env
+.env.*
+.venv
+secrets
+data_cache
+model
+pipeline
+scripts
+node_modules
+dist
+__pycache__
+*.pyc
+*.tar.gz
