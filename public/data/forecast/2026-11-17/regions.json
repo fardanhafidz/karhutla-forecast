@@ -38,7 +38,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           2.0,
           0.9,
@@ -54,7 +54,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           2.3,
           0.8,
@@ -70,7 +70,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           8.6,
           2.3,
@@ -86,7 +86,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.4,
           0.2,
@@ -102,7 +102,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           1.6,
           0.6,
@@ -118,7 +118,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           2.7,
           1.0,
@@ -134,7 +134,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           1.2,
           0.1,
@@ -150,7 +150,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           5.7,
           1.0,
@@ -182,7 +182,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           8.0,
           3.2,
@@ -198,7 +198,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           6.7,
           1.3,
@@ -228,7 +228,7 @@
       {
         "region_id": "6202",
         "name": "Kab. Kotawaringin Timur",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.4,
         "n_siaga": 0,
         "n_awas": 0,
@@ -244,7 +244,7 @@
       {
         "region_id": "6203",
         "name": "Kab. Kapuas",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.4,
         "n_siaga": 0,
         "n_awas": 0,
@@ -260,7 +260,7 @@
       {
         "region_id": "6204",
         "name": "Kab. Barito Selatan",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.3,
         "n_siaga": 0,
         "n_awas": 0,
@@ -308,7 +308,7 @@
       {
         "region_id": "6201",
         "name": "Kab. Kotawaringin Barat",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.2,
         "n_siaga": 0,
         "n_awas": 0,
@@ -328,7 +328,7 @@
         "expected_cells": 0.2,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           5.8,
           2.4,
@@ -424,7 +424,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           5.9,
           1.3,
@@ -438,7 +438,7 @@
   {
     "region_id": "63",
     "name": "Kalimantan Selatan",
-    "level": "waspada",
+    "level": "rendah",
     "expected_cells": 1.2,
     "n_siaga": 0,
     "n_awas": 0,
@@ -470,7 +470,7 @@
       {
         "region_id": "6301",
         "name": "Kab. Tanah Laut",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.2,
         "n_siaga": 0,
         "n_awas": 0,
@@ -502,11 +502,11 @@
       {
         "region_id": "6305",
         "name": "Kab. Tapin",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.2,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           1.0,
           1.0,
@@ -518,7 +518,7 @@
       {
         "region_id": "6303",
         "name": "Kab. Banjar",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
@@ -538,7 +538,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           1.9,
           1.5,
@@ -570,7 +570,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           1.0,
           0.5,
@@ -700,7 +700,7 @@
         "expected_cells": 0.0,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           1.2,
           0.3,
@@ -714,11 +714,11 @@
   {
     "region_id": "65",
     "name": "Kalimantan Utara",
-    "level": "waspada",
+    "level": "rendah",
     "expected_cells": 0.5,
     "n_siaga": 0,
     "n_awas": 0,
-    "trend": "turun",
+    "trend": "tetap",
     "sparkline": [
       4.5,
       2.6,
@@ -734,7 +734,7 @@
         "expected_cells": 0.3,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           3.6,
           2.0,
@@ -750,7 +750,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.2,
           0.1,
@@ -782,7 +782,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.5,
           0.3,

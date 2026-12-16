@@ -1,11 +1,11 @@
 {
-  "headline_level": "awas",
+  "headline_level": "waspada",
   "title": "Peringatan Dini Potensi Hotspot",
   "valid_from": "2026-03-22",
   "valid_to": "2026-04-07",
   "issued_at": "2026-03-24",
   "confidence": "rendah",
-  "text": "PERINGATAN DINI POTENSI HOTSPOT\nBerlaku: 22 Maret \u2013 7 April 2026 | Diterbitkan: 24 Maret 2026\n\nAWAS   : Kalbar (Kab. Mempawah)\nSIAGA  : Kalbar (Kab. Kubu Raya), Kaltim (Kab. Paser)\nWASPADA: Kalbar (Kab. Ketapang, Sambas, Kayong Utara), Kalsel (Kab. Tapin, Hulu Sungai Selatan, Balangan), Kaltim (Kab. Kutai Timur, Berau)\n\nPerkiraan sel terdampak (32 km): 9 (periode lalu 16, turun).\nFaktor dominan (TreeSHAP): sel tetangga berapi, histori api tahunan (%).\nKeyakinan: RENDAH (periode sepi api; potensi ignisi baru lebih sulit diprediksi).",
+  "text": "PERINGATAN DINI POTENSI HOTSPOT [WASPADA REGIONAL]\nBerlaku: 22 Maret \u2013 7 April 2026 | Diterbitkan: 24 Maret 2026\n\nAWAS   : Kalbar (Kab. Mempawah)\nSIAGA  : Kalbar (Kab. Kubu Raya), Kaltim (Kab. Paser)\nWASPADA: Kalbar (Kab. Ketapang, Sambas, Kayong Utara), Kaltim (Kab. Kutai Timur)\n\nPerkiraan sel terdampak (32 km): 9 (periode lalu 16, mereda signifikan (-46%)).\nRekomendasi aksi: Pantau titik lokal & lakukan verifikasi hotspot harian.\nFaktor dominan (TreeSHAP): sel tetangga berapi, histori api tahunan (%).\nKeyakinan: RENDAH (periode sepi api; potensi ignisi baru lebih sulit diprediksi).",
   "by_level": {
     "awas": [
       "Kalbar: Kab. Mempawah"
@@ -16,8 +16,7 @@
     ],
     "waspada": [
       "Kalbar: Kab. Ketapang, Kab. Sambas, Kab. Kayong Utara",
-      "Kalsel: Kab. Tapin, Kab. Hulu Sungai Selatan, Kab. Balangan",
-      "Kaltim: Kab. Kutai Timur, Kab. Berau"
+      "Kaltim: Kab. Kutai Timur"
     ]
   }
 }

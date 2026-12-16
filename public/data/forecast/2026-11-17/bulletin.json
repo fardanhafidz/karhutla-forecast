@@ -5,11 +5,11 @@
   "valid_to": "2026-12-02",
   "issued_at": "2026-12-14",
   "confidence": "tidak_lengkap",
-  "text": "PERINGATAN DINI POTENSI HOTSPOT\nBerlaku: 17 November \u2013 2 Desember 2026 | Diterbitkan: 14 Desember 2026\n\nAWAS   : -\nSIAGA  : -\nWASPADA: Kalteng (Kab. Kotawaringin Timur, Kapuas, Barito Selatan), Kalsel (Kab. Balangan, Tanah Laut, Tapin), Kaltim (Kab. Kutai Kartanegara, Kutai Timur, Paser), Kaltara (Kab. Bulungan)\n\nPerkiraan sel terdampak (32 km): 11 (periode lalu 96, turun).\nFaktor dominan (TreeSHAP): aktivitas api VIIRS, anomali kekeringan, kondisi lahan gambut.\nKeyakinan: DATA TIDAK LENGKAP (cakupan VIIRS 12%; interpretasikan dengan hati-hati).",
+  "text": "PERINGATAN DINI POTENSI HOTSPOT [WASPADA REGIONAL]\nBerlaku: 17 November \u2013 2 Desember 2026 | Diterbitkan: 14 Desember 2026\n\nAWAS   : -\nSIAGA  : -\nWASPADA: Kalteng (Kab. Sukamara), Kalsel (Kab. Balangan), Kaltim (Kab. Kutai Kartanegara, Kutai Timur, Paser), Kaltara (Kab. Bulungan)\n\nPerkiraan sel terdampak (32 km): 11 (periode lalu 96, mereda signifikan (-89%)).\nRekomendasi aksi: Pantau titik lokal & lakukan verifikasi hotspot harian.\nFaktor dominan (TreeSHAP): aktivitas api VIIRS, anomali kekeringan, kondisi lahan gambut.\nKeyakinan: DATA TIDAK LENGKAP (cakupan VIIRS 12%; interpretasikan dengan hati-hati).",
   "by_level": {
     "waspada": [
-      "Kalteng: Kab. Kotawaringin Timur, Kab. Kapuas, Kab. Barito Selatan",
-      "Kalsel: Kab. Balangan, Kab. Tanah Laut, Kab. Tapin",
+      "Kalteng: Kab. Sukamara",
+      "Kalsel: Kab. Balangan",
       "Kaltim: Kab. Kutai Kartanegara, Kab. Kutai Timur, Kab. Paser",
       "Kaltara: Kab. Bulungan"
     ]

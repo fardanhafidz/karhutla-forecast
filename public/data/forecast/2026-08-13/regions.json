@@ -146,7 +146,7 @@
       {
         "region_id": "6101",
         "name": "Kab. Sambas",
-        "level": "siaga",
+        "level": "awas",
         "expected_cells": 3.4,
         "n_siaga": 5,
         "n_awas": 0,
@@ -404,7 +404,7 @@
       {
         "region_id": "6209",
         "name": "Kab. Katingan",
-        "level": "siaga",
+        "level": "awas",
         "expected_cells": 2.7,
         "n_siaga": 3,
         "n_awas": 0,
@@ -554,7 +554,7 @@
         "expected_cells": 1.0,
         "n_siaga": 0,
         "n_awas": 1,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.7,
           0.8,
@@ -696,11 +696,11 @@
       {
         "region_id": "6411",
         "name": "Kab. Mahakam Ulu",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.3,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.0,
           0.0,
@@ -714,7 +714,7 @@
   {
     "region_id": "65",
     "name": "Kalimantan Utara",
-    "level": "siaga",
+    "level": "waspada",
     "expected_cells": 3.4,
     "n_siaga": 3,
     "n_awas": 0,
@@ -730,7 +730,7 @@
       {
         "region_id": "6502",
         "name": "Kab. Bulungan",
-        "level": "siaga",
+        "level": "awas",
         "expected_cells": 2.0,
         "n_siaga": 3,
         "n_awas": 0,
@@ -762,11 +762,11 @@
       {
         "region_id": "6501",
         "name": "Kab. Malinau",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.3,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.1,
           0.1,
@@ -782,7 +782,7 @@
         "expected_cells": 0.3,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.2,
           0.3,

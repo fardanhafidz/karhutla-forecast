@@ -5,22 +5,21 @@
   "valid_to": "2026-08-13",
   "issued_at": "2026-07-30",
   "confidence": "tidak_lengkap",
-  "text": "PERINGATAN DINI POTENSI HOTSPOT\nBerlaku: 28 Juli \u2013 13 Agustus 2026 | Diterbitkan: 30 Juli 2026\n\nAWAS   : Kalbar (Kab. Ketapang, Kayong Utara, Kubu Raya, Melawi), Kalteng (Kab. Kapuas, Kotawaringin Timur, Pulang Pisau, Sukamara), Kalsel (Kab. Tanah Laut, Banjar, Balangan, Tapin), Kaltim (Kab. Paser)\nSIAGA  : Kalbar (Kab. Sintang, Sekadau, Sanggau, Landak), Kalteng (Kab. Gunung Mas, Seruyan, Kotawaringin Barat, Katingan), Kaltim (Kab. Berau)\nWASPADA: Kalbar (Kab. Sambas, Bengkayang, Kapuas Hulu), Kalsel (Kab. Tanah Bumbu, Kotabaru, Hulu Sungai Tengah), Kaltim (Kab. Kutai Timur, Kutai Barat, Kutai Kartanegara)\n\nPerkiraan sel terdampak (32 km): 104 (periode lalu 58, naik).\nFaktor dominan (TreeSHAP): sel tetangga berapi, drought code (fwi), histori api tahunan (%).\nKeyakinan: DATA TIDAK LENGKAP (cakupan VIIRS 69%; interpretasikan dengan hati-hati).",
+  "text": "PERINGATAN DINI POTENSI HOTSPOT [AWAS REGIONAL]\nBerlaku: 28 Juli \u2013 13 Agustus 2026 | Diterbitkan: 30 Juli 2026\n\nAWAS   : Kalbar (Kab. Ketapang, Kayong Utara, Kubu Raya, Sintang), Kalteng (Kab. Kapuas, Kotawaringin Timur, Pulang Pisau, Sukamara), Kalsel (Kab. Tanah Laut, Banjar, Balangan, Tapin), Kaltim (Kab. Paser, Berau)\nSIAGA  : Kalbar (Kab. Sekadau, Sanggau, Landak), Kalteng (Kab. Kotawaringin Barat, Katingan, Barito Utara, Murung Raya)\nWASPADA: Kalbar (Kab. Sambas, Bengkayang), Kalsel (Kab. Tanah Bumbu), Kaltim (Kab. Kutai Timur, Kutai Barat, Kutai Kartanegara)\n\nPerkiraan sel terdampak (32 km): 104 (periode lalu 58, ESKALASI CEPAT (+78%)).\nRekomendasi aksi: Siaga penuh patroli darat & fokus pemadaman dini di zona inti 1 km.\nFaktor dominan (TreeSHAP): sel tetangga berapi, drought code (fwi), histori api tahunan (%).\nKeyakinan: DATA TIDAK LENGKAP (cakupan VIIRS 69%; interpretasikan dengan hati-hati).",
   "by_level": {
     "awas": [
-      "Kalbar: Kab. Ketapang, Kab. Kayong Utara, Kab. Kubu Raya, Kab. Melawi",
+      "Kalbar: Kab. Ketapang, Kab. Kayong Utara, Kab. Kubu Raya, Kab. Sintang",
       "Kalteng: Kab. Kapuas, Kab. Kotawaringin Timur, Kab. Pulang Pisau, Kab. Sukamara",
       "Kalsel: Kab. Tanah Laut, Kab. Banjar, Kab. Balangan, Kab. Tapin",
-      "Kaltim: Kab. Paser"
+      "Kaltim: Kab. Paser, Kab. Berau"
     ],
     "siaga": [
-      "Kalbar: Kab. Sintang, Kab. Sekadau, Kab. Sanggau, Kab. Landak",
-      "Kalteng: Kab. Gunung Mas, Kab. Seruyan, Kab. Kotawaringin Barat, Kab. Katingan",
-      "Kaltim: Kab. Berau"
+      "Kalbar: Kab. Sekadau, Kab. Sanggau, Kab. Landak",
+      "Kalteng: Kab. Kotawaringin Barat, Kab. Katingan, Kab. Barito Utara, Kab. Murung Raya"
     ],
     "waspada": [
-      "Kalbar: Kab. Sambas, Kab. Bengkayang, Kab. Kapuas Hulu",
-      "Kalsel: Kab. Tanah Bumbu, Kab. Kotabaru, Kab. Hulu Sungai Tengah",
+      "Kalbar: Kab. Sambas, Kab. Bengkayang",
+      "Kalsel: Kab. Tanah Bumbu",
       "Kaltim: Kab. Kutai Timur, Kab. Kutai Barat, Kab. Kutai Kartanegara"
     ]
   }

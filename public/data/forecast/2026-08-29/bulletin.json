@@ -5,7 +5,7 @@
   "valid_to": "2026-09-14",
   "issued_at": "2026-08-31",
   "confidence": "tinggi",
-  "text": "PERINGATAN DINI POTENSI HOTSPOT\nBerlaku: 29 Agustus \u2013 14 September 2026 | Diterbitkan: 31 Agustus 2026\n\nAWAS   : Kalbar (Kab. Ketapang, Sintang, Melawi, Kayong Utara), Kalteng (Kab. Kotawaringin Timur, Kapuas, Seruyan, Gunung Mas), Kalsel (Kab. Tanah Laut, Kotabaru, Banjar, Tanah Bumbu), Kaltim (Kab. Kutai Timur, Kutai Barat, Kutai Kartanegara, Paser), Kaltara (Kab. Bulungan)\nSIAGA  : Kalbar (Kab. Sanggau, Sambas, Landak)\nWASPADA: Kalbar (Kab. Kapuas Hulu, Bengkayang), Kaltim (Kab. Mahakam Ulu), Kaltara (Kab. Tana Tidung, Malinau)\n\nPerkiraan sel terdampak (32 km): 260 (periode lalu 197, naik).\nFaktor dominan (TreeSHAP): sel tetangga berapi, drought code (fwi).\nKeyakinan: TINGGI (musim api aktif; cakupan satelit penuh).",
+  "text": "PERINGATAN DINI POTENSI HOTSPOT [AWAS REGIONAL]\nBerlaku: 29 Agustus \u2013 14 September 2026 | Diterbitkan: 31 Agustus 2026\n\nAWAS   : Kalbar (Kab. Ketapang, Sintang, Melawi, Kayong Utara), Kalteng (Kab. Kotawaringin Timur, Kapuas, Seruyan, Gunung Mas), Kalsel (Kab. Tanah Laut, Kotabaru, Banjar, Tanah Bumbu), Kaltim (Kab. Kutai Timur, Kutai Barat, Kutai Kartanegara, Paser), Kaltara (Kab. Bulungan)\nSIAGA  : -\nWASPADA: Kalbar (Kab. Kapuas Hulu, Bengkayang), Kaltim (Kab. Mahakam Ulu)\n\nPerkiraan sel terdampak (32 km): 260 (periode lalu 197, ESKALASI CEPAT (+32%)).\nRekomendasi aksi: Siaga penuh patroli darat & fokus pemadaman dini di zona inti 1 km.\nFaktor dominan (TreeSHAP): sel tetangga berapi, drought code (fwi).\nKeyakinan: TINGGI (musim api aktif; cakupan satelit penuh).",
   "by_level": {
     "awas": [
       "Kalbar: Kab. Ketapang, Kab. Sintang, Kab. Melawi, Kab. Kayong Utara",
@@ -14,13 +14,9 @@
       "Kaltim: Kab. Kutai Timur, Kab. Kutai Barat, Kab. Kutai Kartanegara, Kab. Paser",
       "Kaltara: Kab. Bulungan"
     ],
-    "siaga": [
-      "Kalbar: Kab. Sanggau, Kab. Sambas, Kab. Landak"
-    ],
     "waspada": [
       "Kalbar: Kab. Kapuas Hulu, Kab. Bengkayang",
-      "Kaltim: Kab. Mahakam Ulu",
-      "Kaltara: Kab. Tana Tidung, Kab. Malinau"
+      "Kaltim: Kab. Mahakam Ulu"
     ]
   }
 }

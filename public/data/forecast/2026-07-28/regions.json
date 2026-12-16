@@ -66,7 +66,7 @@
       {
         "region_id": "6107",
         "name": "Kab. Sintang",
-        "level": "siaga",
+        "level": "awas",
         "expected_cells": 4.7,
         "n_siaga": 4,
         "n_awas": 0,
@@ -182,7 +182,7 @@
         "expected_cells": 0.7,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.1,
           0.2,
@@ -194,11 +194,11 @@
       {
         "region_id": "6108",
         "name": "Kab. Kapuas Hulu",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.2,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.0,
           0.0,
@@ -292,7 +292,7 @@
       {
         "region_id": "6210",
         "name": "Kab. Gunung Mas",
-        "level": "siaga",
+        "level": "awas",
         "expected_cells": 3.4,
         "n_siaga": 5,
         "n_awas": 0,
@@ -308,7 +308,7 @@
       {
         "region_id": "6208",
         "name": "Kab. Seruyan",
-        "level": "siaga",
+        "level": "awas",
         "expected_cells": 3.3,
         "n_siaga": 4,
         "n_awas": 0,
@@ -506,7 +506,7 @@
         "expected_cells": 1.0,
         "n_siaga": 0,
         "n_awas": 1,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.7,
           0.7,
@@ -522,7 +522,7 @@
         "expected_cells": 0.9,
         "n_siaga": 0,
         "n_awas": 1,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.2,
           0.2,
@@ -538,7 +538,7 @@
         "expected_cells": 0.6,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.1,
           0.1,
@@ -550,11 +550,11 @@
       {
         "region_id": "6302",
         "name": "Kab. Kotabaru",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.4,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.0,
           0.0,
@@ -566,11 +566,11 @@
       {
         "region_id": "6307",
         "name": "Kab. Hulu Sungai Tengah",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.2,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "naik",
+        "trend": "tetap",
         "sparkline": [
           0.0,
           0.0,
@@ -620,7 +620,7 @@
         "expected_cells": 2.4,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.6,
           0.7,
@@ -632,7 +632,7 @@
       {
         "region_id": "6405",
         "name": "Kab. Berau",
-        "level": "siaga",
+        "level": "awas",
         "expected_cells": 2.2,
         "n_siaga": 3,
         "n_awas": 0,
@@ -668,7 +668,7 @@
         "expected_cells": 1.6,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.5,
           0.4,
@@ -680,7 +680,7 @@
       {
         "region_id": "6409",
         "name": "Kab. Penajam Paser Utara",
-        "level": "waspada",
+        "level": "rendah",
         "expected_cells": 0.3,
         "n_siaga": 0,
         "n_awas": 0,
@@ -700,7 +700,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.0,
           0.0,
@@ -718,7 +718,7 @@
     "expected_cells": 0.5,
     "n_siaga": 0,
     "n_awas": 0,
-    "trend": "turun",
+    "trend": "tetap",
     "sparkline": [
       0.8,
       0.7,
@@ -734,7 +734,7 @@
         "expected_cells": 0.2,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.2,
           0.2,
@@ -766,7 +766,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.1,
           0.2,
@@ -782,7 +782,7 @@
         "expected_cells": 0.1,
         "n_siaga": 0,
         "n_awas": 0,
-        "trend": "turun",
+        "trend": "tetap",
         "sparkline": [
           0.4,
           0.3,
