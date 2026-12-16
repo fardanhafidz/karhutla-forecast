@@ -1,5 +1,5 @@
 import type { PeriodBundle, RegionSummary, WarningLevel } from '../types/forecast'
-import { LEVELS, formatSignedDelta, resolveConfidence } from './format'
+import { LEVELS, resolveConfidence } from './format'
 
 export type DynamicsKind = 'melonjak' | 'meningkat' | 'stabil' | 'menurun' | 'mereda'
 export type DynamicsScale = 'regional' | 'province' | 'kabupaten'
@@ -20,11 +20,7 @@ export interface RegionalAlert {
   level: WarningLevel
   levelTitle: string
   dynamics: DynamicsInfo
-  headline: string
-  subline: string
-  actionText: string
-  localNotice: string | null
-  confidenceNote: string | null
+  message: string
   topProvinces: string[]
 }
 
@@ -67,22 +63,22 @@ export function evaluateDynamics(sparkline: number[], scale: DynamicsScale): Dyn
   if (delta >= 2 * minDelta && (rel >= 0.45 || (scale === 'regional' && delta >= 25))) {
     return {
       kind: 'melonjak',
-      label: 'Eskalasi Cepat',
-      shortLabel: `Eskalasi +${relPct}%`,
+      label: 'Naik cepat',
+      shortLabel: 'Naik cepat',
       delta,
       relPct,
       priority: 4,
       badgeClass: 'bg-rose-600 text-white',
       textClass: 'text-[#DC2626] font-semibold',
-      arrow: '⚡',
+      arrow: '↑',
     }
   }
 
   if ((delta >= minDelta && rel >= minRel) || twoStepRising) {
     return {
       kind: 'meningkat',
-      label: 'Meningkat',
-      shortLabel: `Naik ${formatSignedDelta(delta, scale === 'regional' ? 0 : 1)} sel`,
+      label: 'Naik',
+      shortLabel: 'Naik',
       delta,
       relPct,
       priority: 3,
@@ -95,22 +91,22 @@ export function evaluateDynamics(sparkline: number[], scale: DynamicsScale): Dyn
   if (delta <= -2 * minDelta && rel <= -0.35) {
     return {
       kind: 'mereda',
-      label: 'Mereda Signifikan',
-      shortLabel: `Mereda ${relPct}%`,
+      label: 'Turun',
+      shortLabel: 'Turun',
       delta,
       relPct,
       priority: 0,
       badgeClass: 'bg-emerald-600/15 text-emerald-800',
       textClass: 'text-[#15803D]',
-      arrow: '↓↓',
+      arrow: '↓',
     }
   }
 
   if (delta <= -minDelta && rel <= -minRel) {
     return {
       kind: 'menurun',
-      label: 'Menurun',
-      shortLabel: `Turun ${formatSignedDelta(delta, scale === 'regional' ? 0 : 1)} sel`,
+      label: 'Turun',
+      shortLabel: 'Turun',
       delta,
       relPct,
       priority: 1,
@@ -181,10 +177,10 @@ export function evaluateRegionalAlert(bundle: PeriodBundle): RegionalAlert {
   }
 
   const levelTitleMap: Record<WarningLevel, string> = {
-    awas: 'Awas Regional',
-    siaga: 'Siaga Regional',
-    waspada: 'Waspada Regional',
-    rendah: 'Kondisi Terkendali',
+    awas: 'Awas',
+    siaga: 'Siaga',
+    waspada: 'Waspada',
+    rendah: 'Aman',
   }
 
   const rankedProvs: RegionSummary[] = [...regions].sort(
@@ -209,78 +205,36 @@ export function evaluateRegionalAlert(bundle: PeriodBundle): RegionalAlert {
     .slice(0, 2)
     .map((k) => shortKab(k.name))
 
-  let headline = 'Aktivitas hotspot minim di seluruh Kalimantan'
-  let subline = `Perkiraan ${Math.round(currSum)} sel terdampak`
-  let localNotice: string | null = null
+  const provList = joinListID(topProvShorts) || 'Kalimantan'
+  let message = 'Potensi titik api minim di seluruh Kalimantan.'
 
   if (level === 'awas') {
-    const provList = joinListID(topProvShorts) || 'Kalimantan'
-    headline =
-      dynamics.kind === 'melonjak'
-        ? `Eskalasi Awas meluas di ${provList}`
-        : `Status Awas di ${provList}`
-    subline = `${nAwas} sel Awas & ${nSiaga} Siaga aktif`
+    message = `${nAwas} titik api tinggi di ${provList}; risiko menyebar.`
   } else if (level === 'siaga') {
-    const provList = joinListID(topProvShorts) || 'Kalimantan'
-    headline =
-      dynamics.kind === 'melonjak'
-        ? `Eskalasi cepat di ${provList}`
-        : `Fokus Siaga di ${provList}`
-    subline = `${nKritis} sel kritis (${nAwas} Awas, ${nSiaga} Siaga)`
-    if (nAwas > 0 && nProvAwas === 0 && leadProv) {
-      localNotice = `${nAwas} sel Awas lokal terdeteksi di ${SHORT_PROV[leadProv.name] ?? leadProv.name}`
-    }
+    message =
+      nAwas > 0
+        ? `${nAwas} titik Awas & ${nSiaga} Siaga aktif di ${provList}.`
+        : `${nSiaga} titik Siaga aktif di ${provList}; pantau berkala.`
   } else if (level === 'waspada') {
-    const provList = joinListID(topProvShorts)
     if (nKritis > 0 && leadProv) {
       const leadShort = SHORT_PROV[leadProv.name] ?? leadProv.name
       const kabPart = leadKids.length > 0 ? ` (${leadKids.join(', ')})` : ''
-      headline = `Titik Siaga lokal di ${leadShort}${kabPart}`
-      subline = `${nKritis} sel kritis lokal dari total ${Math.round(currSum)} perkiraan sel`
-      if (nAwas > 0) {
-        localNotice = `${nAwas} sel Awas lokal di ${leadShort} — pantau intensif`
-      }
-    } else if (provList) {
-      headline =
-        dynamics.kind === 'melonjak'
-          ? `Peningkatan awal terpantau di ${provList}`
-          : `Waspada lokal di ${provList}`
-      subline = `Belum ada klaster luas (${Math.round(currSum)} perkiraan sel)`
+      message = `${nKritis} titik perlu dipantau di ${leadShort}${kabPart}.`
+    } else if (topProvShorts.length > 0) {
+      message = `Titik api skala kecil terpantau di ${provList}.`
     }
   }
 
-  let actionText = 'Pemantauan rutin; kondisi daratan Kalimantan relatif aman.'
-  if (level === 'awas') {
-    actionText = 'Siaga penuh patroli darat & fokus pemadaman dini di zona inti 1 km.'
-  } else if (level === 'siaga') {
-    actionText =
-      dynamics.kind === 'melonjak' || dynamics.kind === 'meningkat'
-        ? 'Intensifkan patroli gambut & cegah rambatan ke sel tetangga.'
-        : 'Siagakan regu patroli di wilayah kritis & pantau perkembangan harian.'
-  } else if (level === 'waspada') {
-    actionText =
-      dynamics.kind === 'melonjak' || dynamics.kind === 'meningkat'
-        ? 'Waspadai tren kenaikan; verifikasi hotspot lokal & siagakan posko.'
-        : 'Pantau titik lokal & lakukan verifikasi hotspot harian.'
-  }
-
   const conf = resolveConfidence(cells)
-  let confidenceNote: string | null = null
   if (conf.status === 'incomplete') {
-    confidenceNote = `Cakupan VIIRS ${Math.round(cells.viirs_coverage * 100)}% — tafsirkan hati-hati`
-  } else if (conf.status === 'low' && level !== 'rendah') {
-    confidenceNote = `Periode sepi api (${cells.n_fire_cells_input} sel input) — indikasi awal`
+    message = `${message.replace(/\.$/, '')} (data satelit belum penuh).`
   }
 
   return {
     level,
     levelTitle: levelTitleMap[level],
     dynamics,
-    headline,
-    subline,
-    actionText,
-    localNotice,
-    confidenceNote,
+    message,
     topProvinces: topProvShorts,
   }
 }

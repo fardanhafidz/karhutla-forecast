@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Check, ChevronDown, Copy, Search } from 'lucide-react'
+import { Check, ChevronDown, Copy, Search } from 'lucide-react'
 import type { PeriodBundle, PeriodItem, WarningLevel } from '../types/forecast'
 import { formatSignedDelta, LEVEL_ORDER, LEVELS } from '../lib/format'
 import { evaluateDynamics, evaluateRegionalAlert } from '../lib/warningEngine'
@@ -230,57 +230,33 @@ export default function FloatingSummaryPanel({
           </div>
         )}
 
-        {/* 3. Smart Operational Alert Card */}
+        {/* 3. Ringkasan Peringatan Minimalis */}
         {bundle && alert && (
-          <div className={`space-y-2 rounded-xl px-3 py-2.5 text-xs ${cardTone.box}`}>
+          <div className={`space-y-1.5 rounded-xl px-3 py-2.5 text-xs ${cardTone.box}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${cardTone.dot}`} aria-hidden />
-                <span className={`truncate text-[11.5px] font-bold tracking-tight ${cardTone.title}`}>
-                  {alert.levelTitle}
-                </span>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-1">
+                <span className={`text-xs font-semibold ${cardTone.title}`}>{alert.levelTitle}</span>
                 <span
-                  className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${alert.dynamics.badgeClass}`}
+                  className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${alert.dynamics.badgeClass}`}
                 >
                   <span>{alert.dynamics.arrow}</span>
                   <span>{alert.dynamics.shortLabel}</span>
                 </span>
-                <button
-                  type="button"
-                  onClick={copyBulletin}
-                  title="Salin ringkasan buletin"
-                  aria-label="Salin teks buletin"
-                  className="rounded-md p-1 opacity-70 transition-opacity hover:bg-black/5 hover:opacity-100"
-                >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={copyBulletin}
+                title="Salin ringkasan buletin"
+                aria-label="Salin teks buletin"
+                className="shrink-0 rounded-md p-1 opacity-70 transition-opacity hover:bg-black/5 hover:opacity-100"
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              </button>
             </div>
 
-            <div className="space-y-0.5">
-              <p className="font-semibold leading-snug text-slate-900">{alert.headline}</p>
-              <p className="text-[11px] leading-snug text-slate-600">{alert.subline}</p>
-              {alert.localNotice && (
-                <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-rose-600/10 px-1.5 py-0.5 text-[10.5px] font-medium text-rose-800">
-                  <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />
-                  <span>{alert.localNotice}</span>
-                </p>
-              )}
-            </div>
-
-            <div className={`border-t pt-1.5 text-[10.5px] leading-snug text-slate-700 ${cardTone.divider}`}>
-              <span className="font-semibold text-slate-900">Aksi: </span>
-              {alert.actionText}
-              {alert.confidenceNote && (
-                <div className="mt-1 flex items-center gap-1 text-[10px] font-medium text-slate-600">
-                  <AlertTriangle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden />
-                  <span>{alert.confidenceNote}</span>
-                </div>
-              )}
-            </div>
+            <p className="text-[11.5px] leading-snug text-slate-700">{alert.message}</p>
           </div>
         )}
 
@@ -352,20 +328,10 @@ export default function FloatingSummaryPanel({
               const meta = LEVELS[prov.level]
               const isExpanded = expandedProvId === prov.region_id
               const isSelected = selectedProvId === prov.region_id
-              const showMicroDyn = dyn.kind === 'melonjak' || dyn.kind === 'meningkat' || dyn.kind === 'mereda'
-              const priorityKids = (prov.children ?? [])
-                .filter((k) => k.level !== 'rendah')
-                .sort((a, b) => LEVELS[b.level].rank - LEVELS[a.level].rank || b.expected_cells - a.expected_cells)
-                .slice(0, 2)
-
               const deltaStr =
                 dyn.kind === 'stabil'
-                  ? `${dyn.arrow} ${dyn.label}`
-                  : `${dyn.arrow} ${dyn.label} (${formatSignedDelta(dyn.delta, 1)} sel${
-                      Math.abs(dyn.relPct) >= 15 && dyn.kind !== 'meningkat' && dyn.kind !== 'menurun'
-                        ? ` / ${dyn.relPct > 0 ? '+' : ''}${dyn.relPct}%`
-                        : ''
-                    })`
+                  ? 'Stabil'
+                  : `${dyn.arrow} ${dyn.label} (${formatSignedDelta(dyn.delta, 1)} sel)`
 
               return (
                 <div
@@ -388,14 +354,6 @@ export default function FloatingSummaryPanel({
                         aria-hidden
                       />
                       <span className="truncate text-xs font-medium text-slate-800">{prov.name}</span>
-                      {showMicroDyn && (
-                        <span
-                          title={`${dyn.label}: ${formatSignedDelta(dyn.delta, 1)} sel`}
-                          className={`shrink-0 text-[10px] font-semibold ${dyn.textClass}`}
-                        >
-                          {dyn.arrow}
-                        </span>
-                      )}
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                       <span className="text-xs font-semibold text-slate-600 tabular-nums">
@@ -424,17 +382,9 @@ export default function FloatingSummaryPanel({
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-slate-400">Dinamika</span>
+                          <span className="text-slate-400">Tren</span>
                           <span className={`text-right font-medium tabular-nums ${dyn.textClass}`}>{deltaStr}</span>
                         </div>
-                        {priorityKids.length > 0 && (
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="shrink-0 text-slate-400">Fokus Lokal</span>
-                            <span className="text-right text-[11px] font-medium text-slate-700">
-                              {priorityKids.map((k) => k.name.replace(/^Kab\.\s+/, '')).join(', ')}
-                            </span>
-                          </div>
-                        )}
                         {search.trim() && matchedKids.length > 0 && (
                           <p className="text-[11px] text-slate-400">
                             Cocok: {matchedKids.slice(0, 2).map((k) => k.name).join(', ')}
