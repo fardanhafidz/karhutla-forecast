@@ -19,7 +19,7 @@ import rasterio
 from dotenv import load_dotenv
 
 from .explain import extract_cell_drivers
-from .export_web import build_grid_geojson, export_period_bundle
+from .export_web import build_grid_geojson, build_regions_and_bulletin, export_period_bundle
 from .models import DeployBundle
 from .preprocess import (
     FeatureBuilder,
@@ -811,16 +811,54 @@ def run_gee_live(bundle: DeployBundle) -> None:
         periods_path.write_text(json.dumps(periods, indent=2), "utf-8")
 
 
+def run_refresh_summaries() -> None:
+    """Regenerate regions.json and bulletin.json for all exported periods from cells.json (<1s)."""
+    periods_path = PUBLIC_DATA / "periods.json"
+    grid_path = PUBLIC_DATA / "grid.geojson"
+    if not periods_path.exists() or not grid_path.exists():
+        raise FileNotFoundError("periods.json or grid.geojson not found in public/data/")
+
+    periods: list[dict[str, Any]] = json.loads(periods_path.read_text("utf-8"))
+    grid_fc = json.loads(grid_path.read_text("utf-8"))
+    grid_cells = [f["properties"] for f in grid_fc["features"]]
+
+    for p in periods:
+        fdir = PUBLIC_DATA / "forecast" / p["target_start"]
+        cells_payload = json.loads((fdir / "cells.json").read_text("utf-8"))
+        period_meta = {
+            "target_start": p["target_start"],
+            "target_end": p["target_end"],
+            "issued_at": p["issued_at"],
+            "viirs_cov": cells_payload.get("viirs_coverage", 1.0),
+        }
+        regions_out, bulletin_json, total_now = build_regions_and_bulletin(
+            grid_cells=grid_cells,
+            cell_records=cells_payload["cells"],
+            period_meta=period_meta,
+            n_fire_in=int(cells_payload.get("n_fire_cells_input", 0)),
+            out_dir=fdir,
+        )
+        prov_summary = ", ".join(
+            f"{r['name'].replace('Kalimantan ', 'Kal')}:{r['level']}/{r['trend']}"
+            for r in regions_out
+        )
+        print(f"  {p['target_start']} | headline={bulletin_json['headline_level']:7s} | exp={total_now:5.1f} | {prov_summary}")
+
+
 def main() -> None:
     load_dotenv(ROOT / ".env")
     parser = argparse.ArgumentParser(description="Kalimantan Karhutla Forecast Pipeline")
     parser.add_argument(
         "--mode",
-        choices=["hf-backfill", "gee-live"],
+        choices=["hf-backfill", "gee-live", "refresh-summaries"],
         required=True,
-        help="hf-backfill: run real model on 2026 HF test data; gee-live: fetch & forecast newest period via GEE.",
+        help="hf-backfill: run real model on 2026 HF data; gee-live: fetch newest GEE; refresh-summaries: rebuild regions/bulletin JSONs.",
     )
     args = parser.parse_args()
+
+    if args.mode == "refresh-summaries":
+        run_refresh_summaries()
+        return
 
     bundle = DeployBundle()
     if args.mode == "hf-backfill":

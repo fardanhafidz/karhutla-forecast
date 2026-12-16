@@ -317,90 +317,114 @@ def render_core_1km_png(
     return n_core
 
 
-def export_period_bundle(
-    bundle: Any,
-    grid_cells: list[dict[str, Any]],
-    period_meta: dict[str, Any],
-    zone_p: np.ndarray,
-    cnn_raw: np.ndarray,
-    drivers_list: list[list[dict[str, Any]]],
-    fire_in_patch: np.ndarray,
-    hist_p: dict[tuple[int, int], list[float]],
-    hist_obs: dict[tuple[int, int], list[int | None]],
-    obs_patch: np.ndarray | None,
-    ev_patch: np.ndarray | None,
-    out_dir: Path,
-) -> dict[str, Any]:
-    """Write cells.json, regions.json, bulletin.json, core_1km.png, and verification.json."""
-    out_dir.mkdir(parents=True, exist_ok=True)
+def classify_dynamics(sparkline: list[float], scale: str) -> tuple[str, str, float, int]:
+    """
+    Classify trend dynamics with deadzone anti-noise, rapid-escalation onset detection,
+    and 2-period consecutive rise persistence.
+    Returns (kind, TrendDirection['naik'|'turun'|'tetap'], delta, rel_pct).
+    """
+    cfg = {
+        "regional": (3.0, 0.12),
+        "province": (1.5, 0.12),
+        "kabupaten": (0.6, 0.15),
+    }[scale]
+    min_delta, min_rel = cfg
+    n = len(sparkline)
+    now = sparkline[-1] if n >= 1 else 0.0
+    prev = sparkline[-2] if n >= 2 else now
+    prev2 = sparkline[-3] if n >= 3 else prev
 
-    a_lon, _, west, _, e_lat, north = [float(x) for x in bundle.geo["transform"]]
-    east = west + bundle.W * a_lon
-    south = north + bundle.H * e_lat
-    core_bounds = [
-        [round(west, 5), round(north, 5)],
-        [round(east, 5), round(north, 5)],
-        [round(east, 5), round(south, 5)],
-        [round(west, 5), round(south, 5)],
-    ]
+    delta = now - prev
+    rel = delta / max(prev, 1.0)
+    rel_pct = round(rel * 100)
 
-    # Neighbor fire count (3x3) for category
-    nb_fire = ndimage.maximum_filter(fire_in_patch.astype(np.uint8), size=3, mode="constant") > 0
-    n_fire_in = int(fire_in_patch.sum())
-    regime = "sepi" if n_fire_in < 15 else ("transisi" if n_fire_in < 30 else "aktif")
-
-    cell_records: list[dict[str, Any]] = []
-    rows_by_id: dict[str, dict[str, Any]] = {}
-    driver_freq: dict[str, int] = {}
-
-    for meta in grid_cells:
-        r, c = meta["row"], meta["col"]
-        idx = r * bundle.PW + c
-        p_val = round(float(np.clip(zone_p[r, c], 0.0, 1.0)), 3)
-        lvl = bundle.level_of(float(zone_p[r, c]))
-        if fire_in_patch[r, c]:
-            cat = "lanjutan"
-        elif nb_fire[r, c]:
-            cat = "rambatan"
-        else:
-            cat = "baru"
-
-        h = hist_p[(r, c)]
-        p_prev = round(float(h[-2]), 3) if len(h) >= 2 else p_val
-        oh = hist_obs[(r, c)]
-        drv = drivers_list[idx] if idx < len(drivers_list) else []
-        if lvl in ("siaga", "awas") and drv:
-            dname = drv[0]["name"]
-            driver_freq[dname] = driver_freq.get(dname, 0) + 1
-
-        rec = {
-            "cell_id": meta["cell_id"],
-            "p": p_val,
-            "level": lvl,
-            "category": cat,
-            "drivers": drv,
-            "p_prev": p_prev,
-            "history": [round(float(v), 3) for v in h],
-            "observed_history": oh,
-        }
-        cell_records.append(rec)
-        rows_by_id[meta["cell_id"]] = {"meta": meta, "rec": rec}
-
-    cells_json = {
-        "target_start": period_meta["target_start"],
-        "threshold": round(bundle.threshold_rawan, 3),
-        "regime": regime,
-        "n_fire_cells_input": n_fire_in,
-        "viirs_coverage": round(float(period_meta["viirs_cov"]), 2),
-        "core_bounds": core_bounds,
-        "cells": cell_records,
-    }
-    (out_dir / "cells.json").write_text(
-        json.dumps(cells_json, separators=(",", ":")), "utf-8"
+    two_step_rising = (
+        n >= 3
+        and now > prev
+        and prev > prev2
+        and (now - prev2) >= min_delta
+        and ((now - prev2) / max(prev2, 1.0)) >= min_rel
     )
 
-    # Regions aggregation
-    def agg_cells(recs: list[dict[str, Any]]) -> dict[str, Any]:
+    if delta >= 2 * min_delta and (rel >= 0.45 or (scale == "regional" and delta >= 25.0)):
+        return "melonjak", "naik", delta, rel_pct
+    if (delta >= min_delta and rel >= min_rel) or two_step_rising:
+        return "meningkat", "naik", delta, rel_pct
+    if delta <= -2 * min_delta and rel <= -0.35:
+        return "mereda", "turun", delta, rel_pct
+    if delta <= -min_delta and rel <= -min_rel:
+        return "menurun", "turun", delta, rel_pct
+    return "stabil", "tetap", delta, rel_pct
+
+
+def classify_kab_level(n_awas: int, n_siaga: int, n_waspada: int, expected_cells: float) -> str:
+    if n_awas >= 1 or n_siaga >= 3:
+        return "awas"
+    if n_siaga >= 1 or expected_cells >= 2.5:
+        return "siaga"
+    if n_waspada >= 2 or expected_cells >= 0.8:
+        return "waspada"
+    return "rendah"
+
+
+def classify_prov_level(
+    n_awas: int, n_siaga: int, n_waspada: int, expected_cells: float, total_cells: int
+) -> str:
+    kritis = n_awas + n_siaga
+    awas_pct = n_awas / max(total_cells, 1)
+    kritis_pct = kritis / max(total_cells, 1)
+    if n_awas >= 5 or (awas_pct >= 0.08 and n_awas >= 2) or (kritis >= 15 and n_awas >= 2):
+        return "awas"
+    if n_awas >= 2 or kritis >= 4 or (kritis_pct >= 0.05 and kritis >= 2):
+        return "siaga"
+    if kritis >= 1 or (n_waspada >= 3 and expected_cells >= 1.5):
+        return "waspada"
+    return "rendah"
+
+
+def classify_regional_level(
+    prov_levels: list[str], total_awas: int, total_kritis: int, total_expected: float
+) -> str:
+    n_prov_awas = sum(1 for l in prov_levels if l == "awas")
+    n_prov_siaga = sum(1 for l in prov_levels if l == "siaga")
+    n_prov_waspada = sum(1 for l in prov_levels if l == "waspada")
+    if n_prov_awas >= 2 or total_awas >= 15 or total_kritis >= 40:
+        return "awas"
+    if n_prov_awas >= 1 or n_prov_siaga >= 2 or total_kritis >= 10:
+        return "siaga"
+    if total_kritis >= 1 or total_expected >= 12.0 or n_prov_waspada >= 2:
+        return "waspada"
+    return "rendah"
+
+
+def build_regions_and_bulletin(
+    grid_cells: list[dict[str, Any]],
+    cell_records: list[dict[str, Any]],
+    period_meta: dict[str, Any],
+    n_fire_in: int,
+    out_dir: Path,
+) -> tuple[list[dict[str, Any]], dict[str, Any], float]:
+    """Compute and write regions.json and bulletin.json using shared multi-scale warning rules."""
+    meta_by_id = {m["cell_id"]: m for m in grid_cells}
+    rows_by_id: dict[str, dict[str, Any]] = {}
+    driver_freq: dict[str, int] = {}
+    total_awas = 0
+    total_siaga = 0
+
+    for rec in cell_records:
+        cid = rec["cell_id"]
+        if cid not in meta_by_id:
+            continue
+        rows_by_id[cid] = {"meta": meta_by_id[cid], "rec": rec}
+        if rec["level"] == "awas":
+            total_awas += 1
+        elif rec["level"] == "siaga":
+            total_siaga += 1
+        if rec["level"] in ("siaga", "awas") and rec.get("drivers"):
+            dname = rec["drivers"][0]["name"]
+            driver_freq[dname] = driver_freq.get(dname, 0) + 1
+
+    def agg_cells(recs: list[dict[str, Any]], scale: str) -> dict[str, Any]:
         sp = [0.0] * 5
         n_siaga = 0
         n_awas = 0
@@ -416,61 +440,46 @@ def export_period_bundle(
                 n_siaga += 1
             elif lvl == "waspada":
                 n_waspada += 1
+        rounded_sp = [round(v, 1) for v in sp]
+        dyn_kind, trend, _, _ = classify_dynamics(rounded_sp, scale)
         now = sp[-1]
-        prev = sp[-2]
-        ratio = (now / prev) if prev > 1e-6 else 1.0
-        trend = "naik" if ratio > 1.05 else ("turun" if ratio < 0.95 else "tetap")
+        prev = sp[-2] if len(sp) >= 2 else now
         return {
-            "sparkline": [round(v, 1) for v in sp],
+            "sparkline": rounded_sp,
             "expected_cells": round(now, 1),
             "n_siaga": n_siaga,
             "n_awas": n_awas,
             "n_waspada": n_waspada,
             "trend": trend,
+            "dyn_kind": dyn_kind,
             "now": now,
             "prev": prev,
         }
 
-    def kab_level(a: dict[str, Any]) -> str:
-        if a["n_awas"] >= 1:
-            return "awas"
-        if a["n_siaga"] >= 1:
-            return "siaga"
-        if a["n_waspada"] >= 1:
-            return "waspada"
-        return "rendah"
-
-    def prov_level(a: dict[str, Any]) -> str:
-        if a["n_awas"] >= 3:
-            return "awas"
-        if a["n_awas"] + a["n_siaga"] >= 2:
-            return "siaga"
-        if a["n_awas"] + a["n_siaga"] + a["n_waspada"] >= 1:
-            return "waspada"
-        return "rendah"
-
     regions_out: list[dict[str, Any]] = []
-    all_levels: list[str] = []
+    prov_levels: list[str] = []
     total_now = 0.0
     total_prev = 0.0
+    regional_sp = [0.0] * 5
 
     for pid in ("61", "62", "63", "64", "65"):
         p_recs = [v["rec"] for v in rows_by_id.values() if v["meta"]["province_id"] == pid]
         pname = next((v["meta"]["province"] for v in rows_by_id.values() if v["meta"]["province_id"] == pid), pid)
-        pa = agg_cells(p_recs)
-        plvl = prov_level(pa)
-        all_levels.append(plvl)
+        pa = agg_cells(p_recs, "province")
+        plvl = classify_prov_level(pa["n_awas"], pa["n_siaga"], pa["n_waspada"], pa["expected_cells"], len(p_recs))
+        prov_levels.append(plvl)
         total_now += pa["now"]
         total_prev += pa["prev"]
+        for i in range(5):
+            regional_sp[i] += pa["sparkline"][i]
 
         kids_out = []
         for kid, kname, _, _ in KABS[pid]:
             krecs = [v["rec"] for v in rows_by_id.values() if v["meta"]["kabupaten_id"] == kid]
             if not krecs:
                 continue
-            ka = agg_cells(krecs)
-            klvl = kab_level(ka)
-            all_levels.append(klvl)
+            ka = agg_cells(krecs, "kabupaten")
+            klvl = classify_kab_level(ka["n_awas"], ka["n_siaga"], ka["n_waspada"], ka["expected_cells"])
             kids_out.append(
                 {
                     "region_id": kid,
@@ -498,10 +507,13 @@ def export_period_bundle(
             }
         )
 
+    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "regions.json").write_text(json.dumps(regions_out, indent=2), "utf-8")
 
-    # Bulletin
-    headline = max(all_levels, key=lambda l: LEVEL_RANK[l]) if all_levels else "rendah"
+    total_kritis = total_awas + total_siaga
+    headline = classify_regional_level(prov_levels, total_awas, total_kritis, total_now)
+    reg_kind, _, reg_delta, reg_rel = classify_dynamics(regional_sp, "regional")
+
     vcov = float(period_meta["viirs_cov"])
     confidence = "tidak_lengkap" if vcov < 0.8 else ("rendah" if n_fire_in < 30 else "tinggi")
 
@@ -522,8 +534,30 @@ def export_period_bundle(
         else:
             text_line[lvl] = "-"
 
-    overall_ratio = (total_now / total_prev) if total_prev > 1e-6 else 1.0
-    tr_str = "naik" if overall_ratio > 1.05 else ("turun" if overall_ratio < 0.95 else "tetap")
+    dyn_label_map = {
+        "melonjak": f"ESKALASI CEPAT (+{reg_rel}%)",
+        "meningkat": f"meningkat (+{round(reg_delta)} sel)",
+        "stabil": "stabil",
+        "menurun": f"menurun ({round(reg_delta)} sel)",
+        "mereda": f"mereda signifikan ({reg_rel}%)",
+    }
+    if headline == "awas":
+        action_line = "Siaga penuh patroli darat & fokus pemadaman dini di zona inti 1 km."
+    elif headline == "siaga":
+        action_line = (
+            "Intensifkan patroli gambut & cegah rambatan ke sel tetangga."
+            if reg_kind in ("melonjak", "meningkat")
+            else "Siagakan regu patroli di wilayah kritis & pantau perkembangan harian."
+        )
+    elif headline == "waspada":
+        action_line = (
+            "Waspadai tren kenaikan; verifikasi hotspot lokal & siagakan posko."
+            if reg_kind in ("melonjak", "meningkat")
+            else "Pantau titik lokal & lakukan verifikasi hotspot harian."
+        )
+    else:
+        action_line = "Pemantauan rutin; kondisi daratan Kalimantan relatif aman."
+
     conf_text = (
         "TINGGI (musim api aktif; cakupan satelit penuh)."
         if confidence == "tinggi"
@@ -540,14 +574,15 @@ def export_period_bundle(
 
     bulletin_text = "\n".join(
         [
-            "PERINGATAN DINI POTENSI HOTSPOT",
+            f"PERINGATAN DINI POTENSI HOTSPOT [{headline.upper()} REGIONAL]",
             f"Berlaku: {fmt_range_id(period_meta['target_start'], period_meta['target_end'])} | Diterbitkan: {fmt_date_id(period_meta['issued_at'])}",
             "",
             f"AWAS   : {text_line['awas']}",
             f"SIAGA  : {text_line['siaga']}",
             f"WASPADA: {text_line['waspada']}",
             "",
-            f"Perkiraan sel terdampak (32 km): {round(total_now)} (periode lalu {round(total_prev)}, {tr_str}).",
+            f"Perkiraan sel terdampak (32 km): {round(total_now)} (periode lalu {round(total_prev)}, {dyn_label_map[reg_kind]}).",
+            f"Rekomendasi aksi: {action_line}",
             f"Faktor dominan (TreeSHAP): {drv_summary}.",
             f"Keyakinan: {conf_text}",
         ]
@@ -563,6 +598,92 @@ def export_period_bundle(
         "by_level": by_level,
     }
     (out_dir / "bulletin.json").write_text(json.dumps(bulletin_json, indent=2), "utf-8")
+    return regions_out, bulletin_json, total_now
+
+
+def export_period_bundle(
+    bundle: Any,
+    grid_cells: list[dict[str, Any]],
+    period_meta: dict[str, Any],
+    zone_p: np.ndarray,
+    cnn_raw: np.ndarray,
+    drivers_list: list[list[dict[str, Any]]],
+    fire_in_patch: np.ndarray,
+    hist_p: dict[tuple[int, int], list[float]],
+    hist_obs: dict[tuple[int, int], list[int | None]],
+    obs_patch: np.ndarray | None,
+    ev_patch: np.ndarray | None,
+    out_dir: Path,
+) -> dict[str, Any]:
+    """Write cells.json, regions.json, bulletin.json, core_1km.png, and verification.json."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    a_lon, _, west, _, e_lat, north = [float(x) for x in bundle.geo["transform"]]
+    east = west + bundle.W * a_lon
+    south = north + bundle.H * e_lat
+    core_bounds = [
+        [round(west, 5), round(north, 5)],
+        [round(east, 5), round(north, 5)],
+        [round(east, 5), round(south, 5)],
+        [round(west, 5), round(south, 5)],
+    ]
+
+    nb_fire = ndimage.maximum_filter(fire_in_patch.astype(np.uint8), size=3, mode="constant") > 0
+    n_fire_in = int(fire_in_patch.sum())
+    regime = "sepi" if n_fire_in < 15 else ("transisi" if n_fire_in < 30 else "aktif")
+
+    cell_records: list[dict[str, Any]] = []
+    for meta in grid_cells:
+        r, c = meta["row"], meta["col"]
+        idx = r * bundle.PW + c
+        p_val = round(float(np.clip(zone_p[r, c], 0.0, 1.0)), 3)
+        lvl = bundle.level_of(float(zone_p[r, c]))
+        if fire_in_patch[r, c]:
+            cat = "lanjutan"
+        elif nb_fire[r, c]:
+            cat = "rambatan"
+        else:
+            cat = "baru"
+
+        h = hist_p[(r, c)]
+        p_prev = round(float(h[-2]), 3) if len(h) >= 2 else p_val
+        oh = hist_obs[(r, c)]
+        drv = drivers_list[idx] if idx < len(drivers_list) else []
+
+        cell_records.append(
+            {
+                "cell_id": meta["cell_id"],
+                "p": p_val,
+                "level": lvl,
+                "category": cat,
+                "drivers": drv,
+                "p_prev": p_prev,
+                "history": [round(float(v), 3) for v in h],
+                "observed_history": oh,
+            }
+        )
+
+    cells_json = {
+        "target_start": period_meta["target_start"],
+        "threshold": round(bundle.threshold_rawan, 3),
+        "regime": regime,
+        "n_fire_cells_input": n_fire_in,
+        "viirs_coverage": round(float(period_meta["viirs_cov"]), 2),
+        "core_bounds": core_bounds,
+        "cells": cell_records,
+    }
+    (out_dir / "cells.json").write_text(
+        json.dumps(cells_json, separators=(",", ":")), "utf-8"
+    )
+
+    _, bulletin_json, total_now = build_regions_and_bulletin(
+        grid_cells=grid_cells,
+        cell_records=cell_records,
+        period_meta=period_meta,
+        n_fire_in=n_fire_in,
+        out_dir=out_dir,
+    )
+    headline = bulletin_json["headline_level"]
 
     # Core 1km PNG
     n_core = render_core_1km_png(bundle, zone_p, cnn_raw, out_dir / "core_1km.png")
