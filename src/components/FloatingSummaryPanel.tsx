@@ -237,12 +237,6 @@ export default function FloatingSummaryPanel({
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${cardTone.dot}`} aria-hidden />
                 <span className={`text-xs font-semibold ${cardTone.title}`}>{alert.levelTitle}</span>
-                <span
-                  className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${alert.dynamics.badgeClass}`}
-                >
-                  <span>{alert.dynamics.arrow}</span>
-                  <span>{alert.dynamics.shortLabel}</span>
-                </span>
               </div>
 
               <button
