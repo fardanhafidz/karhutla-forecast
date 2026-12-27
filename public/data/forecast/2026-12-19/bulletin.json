@@ -1,0 +1,23 @@
+{
+  "headline_level": "siaga",
+  "title": "Peringatan Dini Potensi Hotspot",
+  "valid_from": "2026-12-19",
+  "valid_to": "2026-12-31",
+  "issued_at": "2026-12-27",
+  "confidence": "tidak_lengkap",
+  "text": "PERINGATAN DINI POTENSI HOTSPOT [SIAGA REGIONAL]\nBerlaku: 19 \u2013 31 Desember 2026 | Diterbitkan: 27 Desember 2026\n\nAWAS   : Kaltim (Kab. Kutai Kartanegara, Kutai Timur, Kutai Barat)\nSIAGA  : Kalsel (Kab. Balangan, Tapin), Kaltim (Kab. Paser)\nWASPADA: Kalteng (Kab. Barito Selatan, Barito Timur), Kaltim (Kab. Berau), Kaltara (Kab. Bulungan, Tana Tidung, Nunukan)\n\nPerkiraan sel terdampak (32 km): 22 (periode lalu 26, menurun (-5 sel)).\nRekomendasi aksi: Siagakan regu patroli di wilayah kritis & pantau perkembangan harian.\nFaktor dominan (TreeSHAP): sel tetangga berapi, histori api tahunan (%).\nKeyakinan: DATA TIDAK LENGKAP (cakupan VIIRS 0%; interpretasikan dengan hati-hati).",
+  "by_level": {
+    "awas": [
+      "Kaltim: Kab. Kutai Kartanegara, Kab. Kutai Timur, Kab. Kutai Barat"
+    ],
+    "siaga": [
+      "Kalsel: Kab. Balangan, Kab. Tapin",
+      "Kaltim: Kab. Paser"
+    ],
+    "waspada": [
+      "Kalteng: Kab. Barito Selatan, Kab. Barito Timur",
+      "Kaltim: Kab. Berau",
+      "Kaltara: Kab. Bulungan, Kab. Tana Tidung, Kab. Nunukan"
+    ]
+  }
+}

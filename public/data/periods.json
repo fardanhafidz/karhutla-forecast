@@ -187,5 +187,14 @@
     "issued_at": "2026-12-14",
     "status": "pending",
     "model_version": "v12-final-pgbm+grid"
+  },
+  {
+    "target_start": "2026-12-19",
+    "target_end": "2026-12-31",
+    "input_start": "2026-12-03",
+    "input_end": "2026-12-18",
+    "issued_at": "2026-12-27",
+    "status": "pending",
+    "model_version": "v12-final-pgbm+grid"
   }
 ]
