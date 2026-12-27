@@ -1,5 +1,6 @@
-import { AlertTriangle, Database, Layers, Network, TreePine } from 'lucide-react'
+import { Activity, AlertTriangle, ArrowRight, Database, Layers, Network, TreePine } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Link } from '../lib/router'
 
 function Section({ title, children, id }: { title: string; children: ReactNode; id: string }) {
   return (
@@ -35,12 +36,11 @@ const PERF: [string, string, string, string, string][] = [
 ]
 
 const SOURCES = [
-  ['NASA FIRMS (MODIS / VIIRS)', 'Deteksi hotspot aktif sebagai target (MODIS) dan fitur api periode input (VIIRS).'],
-  ['CHIRPS', 'Curah hujan harian untuk indikator kekeringan (z-score hujan 96 hari).'],
-  ['ERA5-Land (Copernicus)', 'Suhu permukaan, kelembapan tanah, dan variabel cuaca permukaan lain.'],
-  ['Hansen Global Forest Change', 'Tutupan dan perubahan hutan di Kalimantan.'],
-  ['JRC GHSL', 'Permukiman dan kepadatan bangunan.'],
-  ['NOAA (ONI / DMI)', 'Indeks iklim ENSO (ONI) dan Indian Ocean Dipole (DMI).'],
+  ['MODIS Terra & Aqua (MOD/MYD 11, 13, 14, 16)', 'NDVI, LST, ET/PET, deteksi hotspot aktif sebagai target verifikasi (MOD14A1) dan fallback operasional Aqua (MYD14A1/MYD11A2).'],
+  ['NASA VIIRS (VNP14A1) & FIRMS NRT', 'Deteksi hotspot resolusi 375 m untuk fitur api input, dengan FIRMS sebagai fallback saat koleksi utama tertunda.'],
+  ['CHIRPS & ERA5-Land (Copernicus)', 'Curah hujan harian untuk z-score kekeringan 96/160 hari, suhu permukaan, kelembapan tanah, angin, dan FWI Kanada (hujan ERA5 sebagai fallback).'],
+  ['Hansen Global Forest Change', 'Tutupan pohon dan riwayat kehilangan hutan di Kalimantan.'],
+  ['JRC GHSL', 'Permukiman, kepadatan bangunan, dan jarak ke permukiman.'],
 ]
 
 export default function AboutPage() {
@@ -81,6 +81,25 @@ export default function AboutPage() {
             <p className="mt-4 text-xs leading-relaxed text-slate-500">
               Overlay <strong>Zona Inti 1 km</strong> di peta adalah raster resolusi lebih halus untuk menandai sub-area di dalam sel Siaga/Awas yang paling berpotensi menjadi pusat api.
             </p>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-[#F0FDF4] p-3.5">
+              <div className="flex items-start gap-2.5">
+                <Activity className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" aria-hidden />
+                <div>
+                  <div className="text-xs font-semibold text-slate-900">Otomatisasi Pipeline GEE &amp; GitHub Actions</div>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                    Workflow terjadwal tiap 4 hari (<code className="font-mono text-[10.5px]">0 23 */4 * *</code>) menarik data GEE terbaru, memverifikasi periode lampau, menerbitkan prakiraan 16 harian, dan menyimpan state ke GitHub Release.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/pipeline"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700"
+              >
+                Lihat Status Pipeline
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </div>
           </Section>
 
           <Section id="sources" title="Sumber Data">

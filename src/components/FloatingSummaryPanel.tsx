@@ -17,6 +17,7 @@ interface Props {
   selectedProvId: string | null
   onHoverProv?: (id: string | null) => void
   onOpenProvinceDetail: (id: string) => void
+  isLatestPeriod?: boolean
   isMobileSheet?: boolean
 }
 
@@ -60,6 +61,7 @@ export default function FloatingSummaryPanel({
   selectedProvId,
   onHoverProv,
   onOpenProvinceDetail,
+  isLatestPeriod = true,
   isMobileSheet = false,
 }: Props) {
   const [copied, setCopied] = useState(false)
@@ -149,10 +151,17 @@ export default function FloatingSummaryPanel({
         <h1 className="text-base font-semibold tracking-tight text-slate-900">Potensi Hotspot</h1>
 
         {period.status === 'pending' ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden />
-            Periode Terbaru
-          </span>
+          isLatestPeriod ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden />
+              Periode Terbaru
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden />
+              Menunggu Verifikasi
+            </span>
+          )
         ) : (
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
             <Check className="h-3 w-3 text-slate-500" aria-hidden />

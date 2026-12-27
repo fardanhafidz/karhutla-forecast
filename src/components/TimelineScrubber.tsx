@@ -184,10 +184,18 @@ export default function TimelineScrubber({
           </div>
           <div
             className={`text-[10px] font-medium whitespace-nowrap ${
-              displayPeriod.status === 'pending' ? 'text-[#15803D]' : 'text-slate-400'
+              displayPeriod.status === 'pending'
+                ? displayIdx === periods.length - 1
+                  ? 'text-[#15803D]'
+                  : 'text-[#B45309]'
+                : 'text-slate-400'
             }`}
           >
-            {displayPeriod.status === 'pending' ? 'Terbaru' : 'Terverifikasi'}
+            {displayPeriod.status === 'pending'
+              ? displayIdx === periods.length - 1
+                ? 'Terbaru'
+                : 'Menunggu Verifikasi'
+              : 'Terverifikasi'}
           </div>
         </div>
       )}

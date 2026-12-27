@@ -128,12 +128,12 @@ export default function VerificationPage() {
                     const thr = bundle.cells.threshold
                     const range =
                       k === 'rendah'
-                        ? '< 10%'
+                        ? '< 8%'
                         : k === 'waspada'
-                          ? `10% – ${Math.round(thr * 100)}%`
+                          ? `8% – ${Math.round(thr * 100)}%`
                           : k === 'siaga'
-                            ? `${Math.round(thr * 100)}% – 60%`
-                            : '≥ 60%'
+                            ? `${Math.round(thr * 100)}% – 57%`
+                            : '≥ 57%'
                     const hr = v.per_level_hit_rate[k]
                     return (
                       <tr key={k} className="hover:bg-[#F8FAFC]">

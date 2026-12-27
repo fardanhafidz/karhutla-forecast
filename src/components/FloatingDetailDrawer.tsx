@@ -7,6 +7,7 @@ import {
   FileJson,
   FileSpreadsheet,
   Flame,
+  History,
   Layers,
   MapPin,
   Sun,
@@ -44,21 +45,27 @@ interface Props {
 }
 
 const DRIVER_HELP: Record<string, string> = {
-  'VIIRS fire days': 'Hari terdeteksi api (VIIRS) pada periode input',
-  'Rain 96d z-score': 'Anomali hujan 96 hari vs normal (negatif = lebih kering)',
-  'Lahan gambut': 'Proporsi lahan gambut di dalam sel',
+  'Hari api VIIRS (16h)': 'Jumlah hari terdeteksi hotspot selama jendela input',
+  'Piksel api VIIRS': 'Jumlah piksel hotspot aktif di dalam sel 32 km',
   'Sel tetangga berapi': 'Jumlah sel tetangga yang mengalami api aktif',
+  'Jarak api terdekat (km)': 'Jarak ke hotspot terdekat pada periode input',
+  'Drought Code (FWI)': 'Indeks kekeringan bahan bakar dalam (semakin tinggi = semakin kering)',
   'Hari kering beruntun': 'Jumlah hari berturut-turut tanpa hujan berarti',
-  'Soil moisture z-score': 'Anomali kelembapan tanah vs normal (negatif = kering)',
+  'Anomali hujan 96h (z)': 'Z-score curah hujan 96 hari vs normal (negatif = lebih kering)',
+  'Fraksi lahan gambut': 'Proporsi tutupan lahan gambut di dalam sel',
+  'Anomali suhu LST (z)': 'Z-score suhu permukaan daratan (positif = lebih panas)',
+  'Anomali kelengasan tanah (z)': 'Z-score kelembapan tanah ERA5-Land (negatif = lebih kering)',
+  'Histori api tahunan (%)': 'Frekuensi historis hotspot tahunan pada sel ini',
 }
 
 function DriverIcon({ name }: { name: string }) {
   const cls = 'h-3.5 w-3.5 text-slate-500'
-  if (/viirs|api|tetangga/i.test(name)) return <Flame className={cls} aria-hidden />
-  if (/rain|hujan/i.test(name)) return <CloudRain className={cls} aria-hidden />
-  if (/soil|kelembapan/i.test(name)) return <Droplets className={cls} aria-hidden />
-  if (/kering/i.test(name)) return <Sun className={cls} aria-hidden />
-  if (/gambut/i.test(name)) return <Layers className={cls} aria-hidden />
+  if (/viirs|api|tetangga|jarak/i.test(name)) return <Flame className={cls} aria-hidden />
+  if (/hujan|rain/i.test(name)) return <CloudRain className={cls} aria-hidden />
+  if (/kelengasan|kelembapan|soil/i.test(name)) return <Droplets className={cls} aria-hidden />
+  if (/suhu|lst|kering|drought/i.test(name)) return <Sun className={cls} aria-hidden />
+  if (/gambut|peat/i.test(name)) return <Layers className={cls} aria-hidden />
+  if (/histori|clim/i.test(name)) return <History className={cls} aria-hidden />
   return <Wind className={cls} aria-hidden />
 }
 

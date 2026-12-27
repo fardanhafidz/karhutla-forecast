@@ -191,6 +191,7 @@ export default function HomePage() {
 
   const selectedCell = selectedCellId ? cellById.get(selectedCellId) : undefined
   const selectedRegion = selectedProvId ? regionById.get(selectedProvId) : undefined
+  const isLatestPeriod = activeId === periods[periods.length - 1]?.target_start
 
   const detailTarget: DetailTarget | null = selectedCell
     ? { kind: 'cell', cell: selectedCell, info: infoById.get(selectedCell.cell_id) }
@@ -261,6 +262,7 @@ export default function HomePage() {
               selectedProvId={selectedProvId}
               onHoverProv={setHoveredProvId}
               onOpenProvinceDetail={handleOpenProvinceDetail}
+              isLatestPeriod={isLatestPeriod}
             />
           </div>
 
@@ -337,6 +339,7 @@ export default function HomePage() {
             selectedProvId={selectedProvId}
             onHoverProv={setHoveredProvId}
             onOpenProvinceDetail={handleOpenProvinceDetail}
+            isLatestPeriod={isLatestPeriod}
             isMobileSheet
           />
         )}
