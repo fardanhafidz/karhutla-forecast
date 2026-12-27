@@ -117,3 +117,30 @@ export interface PeriodBundle {
   bulletin: BulletinPayload
   verification: VerificationPayload | null
 }
+
+export interface PipelineNextWindow {
+  input_start: string
+  input_end: string
+  target_start: string
+  target_end: string
+}
+
+export interface PipelineStatusPayload {
+  checked_at: string
+  cron: string
+  repo: string
+  workflow_file: string
+  branch: string
+  model_version: string
+  latest_period: PeriodItem
+  next_window: PipelineNextWindow
+  pending_periods: string[]
+  verified_count: number
+  total_periods: number
+  gee_availability: Record<string, string>
+  latest_input_sources: Record<string, string>
+  last_run_summary: {
+    exported_periods: string[]
+    verified_periods: string[]
+  }
+}

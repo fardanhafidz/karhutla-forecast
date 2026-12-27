@@ -1,6 +1,6 @@
 import type {
   BulletinPayload, CellsPayload, GridFeatureCollection, PeriodBundle, PeriodItem,
-  RegionsFeatureCollection, RegionSummary, VerificationPayload,
+  PipelineStatusPayload, RegionsFeatureCollection, RegionSummary, VerificationPayload,
 } from '../types/forecast'
 
 const cache = new Map<string, Promise<unknown>>()
@@ -24,6 +24,8 @@ export const corePngUrl = (targetStart: string) => dataUrl(`forecast/${targetSta
 export const loadPeriods = () => getJSON<PeriodItem[]>(dataUrl('periods.json'))
 export const loadGrid = () => getJSON<GridFeatureCollection>(dataUrl('grid.geojson'))
 export const loadRegionsGeo = () => getJSON<RegionsFeatureCollection>(dataUrl('regions.geojson'))
+export const loadPipelineStatus = () =>
+  getJSON<PipelineStatusPayload>(dataUrl('pipeline_status.json')).catch(() => null)
 
 export async function loadBundle(period: PeriodItem): Promise<PeriodBundle> {
   const base = `forecast/${period.target_start}`

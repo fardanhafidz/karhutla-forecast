@@ -9,7 +9,7 @@ import json
 import os
 import shutil
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -1098,6 +1098,85 @@ def _load_or_bootstrap_state(
     return (dc_mu, dc_sd), state, prev_dyn_seq
 
 
+def _infer_sources_from_avail(avail: dict[str, str], input_start: str, input_end: str) -> dict[str, str]:
+    """Infer effective sensor sources from latest GEE availability dates when no new period was fetched."""
+    def _cov(key: str, needed: str) -> bool:
+        val = avail.get(key, "")
+        return bool(val and val != "unavailable" and val >= needed)
+
+    return {
+        "rain": "chirps" if _cov("chirps", input_end) else "era5_fallback",
+        "ndvi": "mod13" if _cov("mod13", input_start) else ("myd13_fallback" if _cov("myd13", input_start) else "none"),
+        "lst": "mod11" if _cov("mod11", input_start) else ("myd11_fallback" if _cov("myd11", input_start) else "none"),
+        "et": "mod16" if _cov("mod16", input_start) else "none",
+        "terra": "mod14" if _cov("mod14", input_end) else ("myd14_fallback" if _cov("myd14", input_end) else ("firms_fallback" if _cov("firms", input_end) else "none")),
+        "viirs": "vnp14a1" if _cov("viirs", input_end) else ("myd14_fallback" if _cov("myd14", input_end) else ("firms_fallback" if _cov("firms", input_end) else "none")),
+        "aqua": "myd14" if _cov("myd14", input_end) else "none",
+    }
+
+
+def _write_pipeline_status(
+    avail: dict[str, str],
+    periods: list[dict[str, Any]],
+    last_sources: dict[str, str] | None,
+    exported_periods: list[str],
+    verified_periods: list[str],
+) -> None:
+    """Write public/data/pipeline_status.json when meaningful telemetry, forecast, or verification changes."""
+    status_path = PUBLIC_DATA / "pipeline_status.json"
+    existing: dict[str, Any] | None = None
+    if status_path.exists():
+        try:
+            existing = json.loads(status_path.read_text("utf-8"))
+        except Exception:
+            existing = None
+
+    latest = periods[-1]
+    n_in_start, n_in_end, n_tgt_start, n_tgt_end = _next_16d_window(latest["target_start"])
+    if last_sources is not None:
+        sources = last_sources
+    elif existing and existing.get("latest_period", {}).get("target_start") == latest["target_start"] and existing.get("latest_input_sources"):
+        sources = existing["latest_input_sources"]
+    else:
+        sources = _infer_sources_from_avail(avail, latest["input_start"], latest["input_end"])
+
+    payload: dict[str, Any] = {
+        "checked_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "cron": "0 23 */4 * *",
+        "repo": "fardanhafidz/karhutla-forecast",
+        "workflow_file": "forecast-cron.yml",
+        "branch": "prod",
+        "model_version": MODEL_VERSION,
+        "latest_period": latest,
+        "next_window": {
+            "input_start": n_in_start,
+            "input_end": n_in_end,
+            "target_start": n_tgt_start,
+            "target_end": n_tgt_end,
+        },
+        "pending_periods": [p["target_start"] for p in periods if p["status"] == "pending"],
+        "verified_count": sum(1 for p in periods if p["status"] == "verified"),
+        "total_periods": len(periods),
+        "gee_availability": avail,
+        "latest_input_sources": sources,
+        "last_run_summary": {
+            "exported_periods": exported_periods,
+            "verified_periods": verified_periods,
+        },
+    }
+
+    if existing is not None:
+        cmp_old = {k: v for k, v in existing.items() if k != "checked_at"}
+        cmp_new = {k: v for k, v in payload.items() if k != "checked_at"}
+        if cmp_old == cmp_new:
+            print("[gee-live] pipeline_status.json unchanged; skipping write.")
+            return
+
+    status_path.parent.mkdir(parents=True, exist_ok=True)
+    status_path.write_text(json.dumps(payload, indent=2), "utf-8")
+    print(f"[gee-live] Updated {status_path.relative_to(ROOT)}.")
+
+
 def run_gee_live(bundle: DeployBundle, recompute_latest: bool = False) -> None:
     """Verify completed pending forecasts and generate new live forecasts from Google Earth Engine."""
     from .gee_fetcher import check_latest_gee_availability, fetch_gee_period, fetch_target_fire_mask, init_gee
@@ -1125,6 +1204,9 @@ def run_gee_live(bundle: DeployBundle, recompute_latest: bool = False) -> None:
     print("[gee-live] Latest Earth Engine data:", avail)
 
     today = date.today()
+    verified_before = {p["target_start"] for p in periods if p["status"] == "verified"}
+    exported_periods: list[str] = []
+    last_sources: dict[str, str] | None = None
     if _verify_pending_periods(ee, periods, bundle, grid_cells, today, fetch_target_fire_mask):
         updated_any = True
 
@@ -1259,12 +1341,20 @@ def run_gee_live(bundle: DeployBundle, recompute_latest: bool = False) -> None:
             fwi_state,
             last_burned_sqrt,
         )
+        exported_periods.append(tgt_start)
+        if fetched.get("sources"):
+            last_sources = dict(fetched["sources"])
         updated_any = True
         new_count += 1
         gc.collect()
 
     if updated_any:
         periods_path.write_text(json.dumps(periods, indent=2), "utf-8")
+
+    verified_periods = [
+        p["target_start"] for p in periods if p["status"] == "verified" and p["target_start"] not in verified_before
+    ]
+    _write_pipeline_status(avail, periods, last_sources, exported_periods, verified_periods)
 
 
 def run_bootstrap_state(bundle: DeployBundle) -> None:

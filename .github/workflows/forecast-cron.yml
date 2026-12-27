@@ -125,8 +125,13 @@ jobs:
           if [[ -n "$(git status --porcelain public/data)" ]]; then
             git config user.name "karhutla-bot"
             git config user.email "karhutla-bot@users.noreply.github.com"
+            if [[ -n "$(git status --porcelain public/data/periods.json public/data/forecast)" ]]; then
+              MSG="chore(data): update 16-day karhutla forecast"
+            else
+              MSG="chore(data): update GEE sensor telemetry"
+            fi
             git add public/data
-            git commit -m "chore(data): update 16-day karhutla forecast"
+            git commit -m "$MSG"
             git push origin HEAD:prod
           else
             echo "No new forecast changes to publish."

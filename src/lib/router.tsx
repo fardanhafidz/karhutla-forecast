@@ -4,6 +4,7 @@ export const ROUTES = [
   { path: '/', label: 'Peta Prediksi' },
   { path: '/wilayah', label: 'Ringkasan Wilayah' },
   { path: '/verifikasi', label: 'Verifikasi Model' },
+  { path: '/pipeline', label: 'Status Pipeline' },
   { path: '/tentang', label: 'Tentang Model' },
 ] as const
 

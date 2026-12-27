@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
+  Activity,
   BookOpen,
   CheckCircle2,
   Flame,
@@ -11,15 +12,82 @@ import {
 import { Link, ROUTES, useRouter } from '../lib/router'
 import { useForecast } from '../context/ForecastContext'
 import { resolveConfidence } from '../lib/format'
+import {
+  fetchWorkflowRuns,
+  formatCountdown,
+  getNextCronRuns,
+  runDisplayStatus,
+  type PhaseStatus,
+} from '../lib/pipelineMonitor'
 
-export const DISCLAIMER = 'Prototipe riset FP Data Mining • Bukan sistem peringatan resmi.'
+export const DISCLAIMER = 'Sistem riset peringatan dini • Bukan peringatan resmi.'
 
 const ROUTE_ICONS = {
   '/': MapIcon,
   '/wilayah': Table2,
   '/verifikasi': CheckCircle2,
+  '/pipeline': Activity,
   '/tentang': BookOpen,
 } as const
+
+function PipelineMiniCard() {
+  const [lastStatus, setLastStatus] = useState<PhaseStatus | null>(null)
+  const [nowMs, setNowMs] = useState(() => Date.now())
+
+  useEffect(() => {
+    let cancelled = false
+    fetchWorkflowRuns(false).then((res) => {
+      if (cancelled || !res.runs.length) return
+      setLastStatus(runDisplayStatus(res.runs[0]))
+    })
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30000)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [])
+
+  const nextLabel = useMemo(() => {
+    const next = getNextCronRuns(new Date(nowMs), 1)[0]
+    return next ? formatCountdown(next.getTime() - nowMs).compact : '–'
+  }, [nowMs])
+
+  const dotCls =
+    lastStatus === 'passed'
+      ? 'bg-[#16A34A]'
+      : lastStatus === 'failed'
+        ? 'bg-[#DC2626]'
+        : lastStatus === 'running'
+          ? 'bg-sky-500 animate-pulse'
+          : 'bg-slate-400'
+
+  const label =
+    lastStatus === 'passed'
+      ? 'Pipeline Aktif'
+      : lastStatus === 'failed'
+        ? 'Run Terakhir Gagal'
+        : lastStatus === 'running'
+          ? 'Sedang Berjalan'
+          : 'Jadwal Pipeline'
+
+  return (
+    <Link
+      to="/pipeline"
+      className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-left transition-colors hover:border-emerald-200 hover:bg-[#F0FDF4]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30"
+    >
+      <div className="min-w-0">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-800">
+          <span className={`h-2 w-2 shrink-0 rounded-full ${dotCls}`} aria-hidden />
+          <span className="truncate">{label}</span>
+        </div>
+        <div className="mt-0.5 text-[10.5px] text-slate-500 tabular-nums">
+          Run berikut {nextLabel}
+        </div>
+      </div>
+      <Activity className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+    </Link>
+  )
+}
 
 function ConfidenceCard() {
   const { bundle } = useForecast()
@@ -131,6 +199,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </div>
 
         <div className="pt-4">
+          <PipelineMiniCard />
           <ConfidenceCard />
           <p className="mt-3 px-0.5 text-[11px] leading-tight text-slate-400">{DISCLAIMER}</p>
         </div>
@@ -172,6 +241,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
         {infoOpen && (
           <div className="animate-fade-in border-t border-slate-100 bg-slate-50/70 px-3.5 py-3">
+            <PipelineMiniCard />
             <ConfidenceCard />
             <p className="mt-2 text-[11px] leading-tight text-slate-400">{DISCLAIMER}</p>
           </div>
