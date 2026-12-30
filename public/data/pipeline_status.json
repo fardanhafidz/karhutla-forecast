@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-27T05:44:08Z",
+  "checked_at": "2026-12-30T03:08:15Z",
   "cron": "0 23 */4 * *",
   "repo": "fardanhafidz/karhutla-forecast",
   "workflow_file": "forecast-cron.yml",
@@ -28,16 +28,16 @@
   "total_periods": 22,
   "gee_availability": {
     "viirs": "2026-11-02",
-    "firms": "2026-12-25",
+    "firms": "2026-12-29",
     "mod14": "2026-12-01",
-    "myd14": "2026-12-18",
+    "myd14": "2026-12-26",
     "mod13": "2026-11-17",
     "myd13": "2026-11-25",
     "mod11": "2026-11-25",
-    "myd11": "2026-12-11",
+    "myd11": "2026-12-19",
     "mod16": "2026-11-25",
     "chirps": "2026-11-30",
-    "era5": "2026-12-19"
+    "era5": "2026-12-22"
   },
   "latest_input_sources": {
     "rain": "era5_fallback",
